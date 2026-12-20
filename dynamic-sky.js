@@ -1,7 +1,5 @@
 /**
- *   <script src="https://cdn.jsdelivr.net/npm/dynamic-sky@2.1.0/dynamic-sky.js"
- *     integrity="sha384-bDVGihCfl4qSqbTeDgpfiUe2ycDVvuhuQa0k5iiw6u8WLgSRgy+uPdZY8ZFaIUnR"
- *     crossorigin="anonymous"></script>
+ *   <script src="https://cdn.jsdelivr.net/npm/dynamic-sky/dynamic-sky.js"></script>
  *   <script>
  *     const sky = new DynamicSky();
  *     sky.init(); // loads SunCalc (jsDelivr ESM) if missing

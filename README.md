@@ -4,6 +4,7 @@
 
 [![Apache 2.0 License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Vanilla JS](https://img.shields.io/badge/vanilla-JS-yellow.svg)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![npm version](https://img.shields.io/npm/v/dynamic-sky)](https://www.npmjs.com/package/dynamic-sky)
 [![jsDelivr](https://data.jsdelivr.com/v1/package/npm/dynamic-sky/badge?style=rounded)](https://www.jsdelivr.com/package/npm/dynamic-sky)
 
 <a href="https://www.producthunt.com/products/dynamic-sky?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-dynamic-sky" target="_blank" rel="noopener noreferrer"><img alt="Dynamic Sky - A living sky background for websites in vanilla JS | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1220837&amp;theme=light&amp;t=1786490584584"></a>
@@ -27,12 +28,10 @@ Embed a living day-to-night sky: blue midday, warm twilight, and stars after dar
 ### jsDelivr (recommended)
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/dynamic-sky@2.1.0/dynamic-sky.js"
-  integrity="sha384-bDVGihCfl4qSqbTeDgpfiUe2ycDVvuhuQa0k5iiw6u8WLgSRgy+uPdZY8ZFaIUnR"
-  crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dynamic-sky/dynamic-sky.js"></script>
 ```
 
-The exact version and SRI hash prevent silent upgrades. Update both together when upgrading.
+This URL always serves the latest npm release. The badge above shows the current version. To pin a release for production, add an exact version and SRI hash from the [releases page](https://github.com/aakaashjois/dynamic-sky/releases).
 
 > Star/layer CSS is injected when the library loads. If compatible [SunCalc](https://github.com/mourner/suncalc) 2.x is not already on the page, `init()` loads `suncalc@2.0.1` from jsDelivr (`/+esm`). Dynamic imports cannot use SRI; provide `window.SunCalc` yourself if your security policy forbids CDN-executed dependencies.
 
@@ -204,7 +203,7 @@ Every merge to `primary` publishes a new version automatically. The workflow run
 
 Versions use calendar versioning: `YEAR.MONTH.SEQUENCE` (for example `2026.12.1`). The sequence starts at 1 each month and increases on every merge, so newer versions always sort higher. `package.json` in git stays at `0.0.0`; the workflow stamps the version.
 
-Release jobs use the `npm` environment. Configure it with required reviewers and bind the npm trusted publisher to that environment. Update the README/homepage exact version and SRI hash together when you want the site to point at a newer release.
+Release jobs use the `npm` environment. Configure it with required reviewers and bind the npm trusted publisher to that environment. The README and homepage install examples use the versionless jsDelivr URL, so they follow the latest npm release without another PR.
 
 ---
 
