@@ -1,12 +1,16 @@
-name: Publish Release
+name: Release & Publish
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [primary]
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
+
+concurrency:
+  group: release-primary
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -17,7 +21,6 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          ref: ${{ github.event.release.tag_name }}
           fetch-depth: 0
 
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
@@ -25,14 +28,41 @@ jobs:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Verify release ancestry and version
+      # Calendar version: YEAR.MONTH.SEQUENCE (for example 2026.12.1).
+      # The sequence resets each month and bumps on every merge to primary.
+      # package.json in git stays at 0.0.0; this workflow stamps the version.
+      - name: Compute calendar version
+        id: version
+        run: |
+          YEAR=$(date -u +%Y)
+          MONTH=$(date -u +%m | sed 's/^0//')
+          TAG_HIGHEST=$(git ls-remote --tags --refs origin "refs/tags/v${YEAR}.${MONTH}.*" \
+            | sed 's#.*refs/tags/v##' \
+            | awk -F. -v y="$YEAR" -v m="$MONTH" '$1 == y && $2 == m && $3 ~ /^[0-9]+$/ { print $3 }' \
+            | sort -n | tail -1)
+          NPM_HIGHEST=$( (npm view dynamic-sky versions --json 2>/dev/null || true) \
+            | tr -d '[]" ' | tr ',' '\n' \
+            | awk -F. -v y="$YEAR" -v m="$MONTH" '$1 == y && $2 == m && $3 ~ /^[0-9]+$/ { print $3 }' \
+            | sort -n | tail -1)
+          HIGHEST=$(( ${TAG_HIGHEST:-0} > ${NPM_HIGHEST:-0} ? ${TAG_HIGHEST:-0} : ${NPM_HIGHEST:-0} ))
+          NEXT=$(( HIGHEST + 1 ))
+          echo "version=${YEAR}.${MONTH}.${NEXT}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${YEAR}.${MONTH}.${NEXT}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify ancestry and stamp version
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           git fetch origin primary
           git merge-base --is-ancestor HEAD origin/primary
-          VERSION="${RELEASE_TAG#v}"
           npm version "$VERSION" --no-git-tag-version --allow-same-version
 
       - run: npm test
+
       - run: npm publish --provenance --access public
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release create "$TAG" --title "$TAG" --generate-notes --target "$GITHUB_SHA"
