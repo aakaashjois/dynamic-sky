@@ -17,7 +17,7 @@ Embed a living day-to-night sky: blue midday, warm twilight, and stars after dar
 - **Atmospheric scattering** — Physically based single-scattering sky gradient
 - **Night starfield** — Multi-layer stars with twilight fade and day-cycle rotation
 - **Time-driven** — Call `updateSky(date)` whenever your UI changes time
-- **Location** — Auto-detect via IP, or set latitude / longitude yourself
+- **Location** — Set latitude / longitude yourself, or explicitly opt in to IP detection
 - **One script** — CSS injected automatically; SunCalc loaded from jsDelivr if missing
 
 ---
@@ -27,12 +27,14 @@ Embed a living day-to-night sky: blue midday, warm twilight, and stars after dar
 ### jsDelivr (recommended)
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/aakaashjois/dynamic-sky@main/dynamic-sky.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dynamic-sky@2.1.0/dynamic-sky.js"
+  integrity="sha384-bDVGihCfl4qSqbTeDgpfiUe2ycDVvuhuQa0k5iiw6u8WLgSRgy+uPdZY8ZFaIUnR"
+  crossorigin="anonymous"></script>
 ```
 
-Also on npm via jsDelivr: `https://cdn.jsdelivr.net/npm/dynamic-sky@2/dynamic-sky.js`
+The exact version and SRI hash prevent silent upgrades. Update both together when upgrading.
 
-> Star/layer CSS is injected when the library loads. If [SunCalc](https://github.com/mourner/suncalc) is not already on the page, `init()` loads `suncalc@2.0.1` from jsDelivr (`/+esm`).
+> Star/layer CSS is injected when the library loads. If compatible [SunCalc](https://github.com/mourner/suncalc) 2.x is not already on the page, `init()` loads `suncalc@2.0.1` from jsDelivr (`/+esm`). Dynamic imports cannot use SRI; provide `window.SunCalc` yourself if your security policy forbids CDN-executed dependencies.
 
 ### Manual download
 
@@ -73,7 +75,7 @@ Optional explicit SunCalc:
 </html>
 ```
 
-If the sky/star containers are missing, `init()` creates them. You can also pass selectors and location up front:
+If the sky/star containers are missing, `init()` creates them. Sky and star containers must be distinct and share a parent. Without coordinates, the library uses an offline San Francisco fallback (`37.77, -122.41`) and makes no location request. You can pass selectors and location up front:
 
 ```javascript
 const sky = new DynamicSky({
@@ -115,19 +117,28 @@ sky.init().then(() => {
 |:------|:----:|:-------:|:------------|
 | `skyContainer` | `string` | `'#background-sky'` | CSS selector for sky background |
 | `starsContainer` | `string` | `'#stars-container'` | CSS selector for stars |
-| `latitude` | `number` | `null` | Latitude (auto-detected if omitted) |
-| `longitude` | `number` | `null` | Longitude (auto-detected if omitted) |
-| `autoDetectLocation` | `boolean` | `true` | Detect location via IP when coords are missing |
+| `latitude` | `number` | `null` | Latitude (offline fallback if omitted) |
+| `longitude` | `number` | `null` | Longitude (offline fallback if omitted) |
+| `autoDetectLocation` | `boolean` | `false` | Opt in to IP detection when coords are missing |
 | `starLayers` | `number` | `3` | Starfield layers (0–5) |
 | `starDensity` | `number` | `5` | Star density multiplier (0–20) |
+
+### Optional IP location
+
+```javascript
+const sky = new DynamicSky({ autoDetectLocation: true });
+await sky.init();
+```
+
+Opting in contacts `https://ipwho.is/` and discloses the visitor's IP address to that provider. Requests omit credentials and referrers, time out after 8 seconds, and are shared across instances. Detection failures use the offline fallback. Inspect `sky.locationSource` (`configured`, `ip`, or `fallback`) when the UI needs to distinguish them. Invalid coordinates and dates throw instead of silently rendering incorrect output.
 
 ---
 
 ## API
 
-### `init()`
+### `init(date?)`
 
-Initialize the instance (loads SunCalc if needed, resolves location, paints the sky).
+Initialize the instance (loads SunCalc if needed, resolves location, paints the sky). Pass an optional `Date` to choose the first paint. Concurrent calls share one initialization; failed SunCalc loads can be retried.
 
 ```javascript
 const sky = new DynamicSky();
@@ -152,9 +163,15 @@ sky.setLocation(40.7128, -74.0060);
 sky.updateSky();
 ```
 
+Invalid coordinates throw `RangeError`. A location set before initialization is preserved.
+
+### `destroy()`
+
+Cancel pending star retries, remove this instance's stars, release its containers, and restore their original inline styles. The instance can be initialized again.
+
 ### Time helpers
 
-Optional converters when your UI works in minutes of day (0–1440):
+Optional converters for local wall-clock minute UIs. `minutesToDate()` accepts 0–1440 (`1440` is the next midnight); `dateToMinutes()` returns 0–1439. These helpers do not convert timezones or model every instant on DST-transition days:
 
 ```javascript
 sky.updateSky(sky.minutesToDate(720));  // noon
@@ -167,15 +184,25 @@ For percent or hours: `sky.minutesToDate(Math.round(percent * 1440))` or `sky.mi
 
 ## Starfield
 
-Stars appear during twilight and night (sun below the horizon), rotate with the day cycle when you call `updateSky()`, and use a light CSS depth pulse on each layer. They are atmospheric craft, not an astronomical catalog. Density is reduced slightly on smaller viewports.
+Stars appear during twilight and night (sun below the horizon), rotate with the day cycle when you call `updateSky()`, and use a light CSS depth pulse on each layer. They are atmospheric craft, not an astronomical catalog. Density is capped on smaller viewports, percentage-based geometry responds to resizing, and hidden/daytime star animations are paused.
 
 CSS hooks you can style: `.dynamic-sky-layer`, `.dynamic-sky-star`.
+
+Keep foreground content in separate elements, preserve readable contrast, and clip contained skies with the parent's `overflow` where needed. The library applies inline layout styles to its dedicated containers and restores the original values on `destroy()`.
 
 ---
 
 ## Browser support
 
 Modern Chromium, Firefox, Safari, and Edge. No IE11.
+
+---
+
+## Maintainer releases
+
+Publishing requires a GitHub release whose commit is already on `primary`. The workflow runs tests and uses an `npm` environment with OIDC provenance; manual branch dispatch is intentionally unavailable.
+
+Before the next release, configure the GitHub `npm` environment with required reviewers and bind the npm trusted publisher to that environment. Keep `primary` and release tags protected. Update the README/homepage exact version and SRI hash together for each published release.
 
 ---
 

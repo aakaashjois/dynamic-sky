@@ -1,14 +1,8 @@
-name: Sync Version & Publish
+name: Publish Release
 
 on:
   release:
     types: [published]
-  workflow_dispatch:
-    inputs:
-      version:
-        description: 'Version to publish (e.g. 2.1.0). Do not bump package.json in git; this workflow sets it from the release tag or this input.'
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -17,24 +11,28 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/dynamic-sky
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
 
-      # package.json in git is not the published version. Release tag / dispatch input is.
-      - env:
+      - name: Verify release ancestry and version
+        env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-          DISPATCH_VERSION: ${{ inputs.version }}
         run: |
-          VERSION="${RELEASE_TAG:-$DISPATCH_VERSION}"
-          VERSION="${VERSION#v}"
-          if [ -z "$VERSION" ]; then
-            echo "No version from release tag or dispatch input" >&2
-            exit 1
-          fi
+          git fetch origin primary
+          git merge-base --is-ancestor HEAD origin/primary
+          VERSION="${RELEASE_TAG#v}"
           npm version "$VERSION" --no-git-tag-version --allow-same-version
+
+      - run: npm test
       - run: npm publish --provenance --access public

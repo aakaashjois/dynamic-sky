@@ -1,6 +1,10 @@
 {
   "name": "dynamic-sky",
   "version": "0.0.0",
+  "scripts": {
+    "test": "node --test test.js",
+    "prepublishOnly": "npm test"
+  },
   "description": "Dynamic sky backgrounds with atmospheric scattering and starfields (vanilla JS)",
   "main": "dynamic-sky.js",
   "files": [
