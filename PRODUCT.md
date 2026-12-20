@@ -22,7 +22,7 @@ The immersive homepage demo is the primary product surface; the published vanill
 
 - Developers open the live site (or local `index.html`) to scrub the hero Time Desk, then walk Product chrome, Four cities, and Travel demos before copying the Install snippet or opening Code snippets.
 - Integration path: include `dynamic-sky.js` (CDN/jsDelivr or local), provide or auto-create sky/star containers, call `init()` / `updateSky(date)`. Own any time UI; optional minute helpers map scrubbers to `Date`.
-- Location can be auto-detected (IP geolocation) or set manually; sun position depends on SunCalc.
+- Location is set manually by default; IP geolocation is an explicit opt-in with an offline fallback. Sun position depends on SunCalc.
 - Authoring/evaluation happens in modern browsers; no build step is required for the library itself.
 
 ## Homepage path
@@ -42,14 +42,14 @@ Confirmed capabilities:
 - Physically-based sky gradient rendering (single-scattering approximation)
 - Multi-layer starfield with twilight fade and time-based rotation (decorative, not a star catalog)
 - Time via `updateSky(date)`; optional `minutesToDate` / `dateToMinutes` for minute-based UIs
-- Location awareness (auto IP or manual lat/long)
+- Location awareness (manual lat/long, offline fallback, or explicitly enabled IP detection)
 - Defaults that work with two containers; CSS injected by the library
 - Demo site with interactive examples and copyable install / snippet patterns
 
 Constraints:
 - Vanilla JavaScript, single-file distribution (`dynamic-sky.js`); no framework requirement
 - Bring-your-own time controls; library paints atmosphere only
-- Depends on SunCalc for solar position; IP geolocation via `ipwho.is`
+- Depends on SunCalc for solar position; optional IP geolocation via `ipwho.is`
 - License on package metadata: Apache-2.0
 - Homepage: https://dynamic-sky.aakaashjois.com
 - Open: whether library ergonomics ever outrank demo craft in future prioritization (user confirmed demo-first for now)

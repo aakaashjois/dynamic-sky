@@ -1,11 +1,13 @@
 /**
- *   <script src="https://cdn.jsdelivr.net/gh/aakaashjois/dynamic-sky@main/dynamic-sky.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/npm/dynamic-sky@2.1.0/dynamic-sky.js"
+ *     integrity="sha384-bDVGihCfl4qSqbTeDgpfiUe2ycDVvuhuQa0k5iiw6u8WLgSRgy+uPdZY8ZFaIUnR"
+ *     crossorigin="anonymous"></script>
  *   <script>
  *     const sky = new DynamicSky();
  *     sky.init(); // loads SunCalc (jsDelivr ESM) if missing
  *   </script>
  *
- * @version 2.1.0
+ * Version is set by the release tag / npm package.
  * @license Apache-2.0
  */
 (function (global) {
@@ -82,9 +84,10 @@
   }
 
   // ponytail: star/layer CSS only; container position set in init()
-  if (typeof document !== 'undefined' && !document.getElementById('dynamic-sky-styles')) {
+  if (typeof document !== 'undefined' && !document.querySelector('style[data-dynamic-sky]')) {
     var style = document.createElement('style');
     style.id = 'dynamic-sky-styles';
+    style.setAttribute('data-dynamic-sky', '');
     style.textContent = [
       '.dynamic-sky-layer{position:absolute;inset:0;animation:dynamic-sky-breathe 10s ease-in-out infinite}',
       '.dynamic-sky-star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%}',
@@ -97,19 +100,48 @@
 
   // SunCalc 2.x ESM — jsDelivr's UMD (.cjs) is served as application/node and blocked by nosniff.
   var SUNCALC_ESM = 'https://cdn.jsdelivr.net/npm/suncalc@2.0.1/+esm';
+  var SUNCALC_TIMEOUT = 15000;
+  var LOCATION_TIMEOUT = 8000;
   var sunCalcReadyPromise = null;
+  var locationReadyPromise = null;
+  var containerOwners = new WeakMap();
+  var parentStates = new WeakMap();
   function hasSunCalc() {
-    return !!(global.SunCalc && typeof global.SunCalc.getPosition === 'function');
+    return !!(global.SunCalc && typeof global.SunCalc.getPosition === 'function' &&
+      typeof global.SunCalc.getTimes === 'function');
   }
+  function solarAltitude(date, latitude, longitude) {
+    var position = global.SunCalc.getPosition(date, latitude, longitude);
+    if (!position || typeof position.altitude !== 'number' || !isFinite(position.altitude)) {
+      throw new Error('DynamicSky: SunCalc returned an invalid solar altitude');
+    }
+    return position.altitude;
+  }
+
   function ensureSunCalc() {
     if (hasSunCalc()) return Promise.resolve();
     if (sunCalcReadyPromise) return sunCalcReadyPromise;
     if (typeof document === 'undefined') {
       return Promise.reject(new Error('SunCalc missing'));
     }
-    sunCalcReadyPromise = import(SUNCALC_ESM).then(function (mod) {
-      global.SunCalc = mod;
-      if (!hasSunCalc()) throw new Error('SunCalc export missing after load');
+    var timer = 0;
+    sunCalcReadyPromise = new Promise(function (resolve, reject) {
+      timer = setTimeout(function () { reject(new Error('SunCalc load timed out')); }, SUNCALC_TIMEOUT);
+      import(SUNCALC_ESM).then(function (mod) {
+        try {
+          global.SunCalc = mod;
+          if (!hasSunCalc()) throw new Error('SunCalc 2.x exports missing after load');
+          resolve();
+        } catch (error) {
+          reject(error);
+        }
+      }, reject);
+    }).then(function () {
+      clearTimeout(timer);
+    }, function (error) {
+      clearTimeout(timer);
+      sunCalcReadyPromise = null;
+      throw error;
     });
     return sunCalcReadyPromise;
   }
@@ -123,11 +155,35 @@
            typeof lng === 'number' && isFinite(lng) && Math.abs(lng) <= 180;
   }
 
-  function ensureElement(selector, fallbackId) {
-    var el = document.querySelector(selector);
+  function coordinatePair(lat, lng) {
+    if (lat == null && lng == null) return [null, null];
+    if (!isValidCoordinate(lat, lng)) throw new RangeError('DynamicSky: invalid latitude/longitude');
+    return [lat, lng];
+  }
+
+  function validDate(date) {
+    if (date === undefined) return new Date();
+    if (!(date instanceof Date) || !isFinite(date.getTime())) {
+      throw new TypeError('DynamicSky: expected a valid Date');
+    }
+    return date;
+  }
+
+  function ensureElement(selector) {
+    if (!selector || !selector.trim()) throw new TypeError('DynamicSky: container selector is empty');
+    if (!document.body) throw new Error('DynamicSky: init() requires document.body');
+    var el;
+    try {
+      el = document.querySelector(selector);
+    } catch (error) {
+      throw new TypeError('DynamicSky: invalid container selector "' + selector + '"');
+    }
     if (el) return el;
+    if (selector.length < 2 || selector.charAt(0) !== '#' || /[\s.#\[\]:]/.test(selector.slice(1))) {
+      throw new Error('DynamicSky: container not found for "' + selector + '"');
+    }
     el = document.createElement('div');
-    el.id = selector.charAt(0) === '#' ? selector.slice(1) : fallbackId;
+    el.id = selector.slice(1);
     document.body.appendChild(el);
     return el;
   }
@@ -137,96 +193,223 @@
     return clamp(n, lo, hi);
   }
 
+  function requestLocation() {
+    if (locationReadyPromise) return locationReadyPromise;
+    locationReadyPromise = new Promise(function (resolve) {
+      var controller = typeof AbortController === 'function' ? new AbortController() : null;
+      var done = false;
+      function finish(lat, lng, source) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve({ latitude: lat, longitude: lng, source: source });
+      }
+      var timer = setTimeout(function () {
+        if (controller) controller.abort();
+        finish(FALLBACK_LAT, FALLBACK_LNG, 'fallback');
+      }, LOCATION_TIMEOUT);
+      Promise.resolve().then(function () {
+        if (typeof fetch !== 'function') throw new Error('fetch unavailable');
+        return fetch(LOCATION_API, {
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          signal: controller ? controller.signal : undefined
+        });
+      }).then(function (response) {
+        if (!response.ok) throw new Error('location ' + response.status);
+        return response.json();
+      }).then(function (data) {
+        if (!data.success || !isValidCoordinate(data.latitude, data.longitude)) {
+          throw new Error('bad location');
+        }
+        finish(data.latitude, data.longitude, 'ip');
+      }).catch(function () {
+        finish(FALLBACK_LAT, FALLBACK_LNG, 'fallback');
+      });
+    });
+    return locationReadyPromise;
+  }
+
   function DynamicSky(options) {
     options = options || {};
+    var coordinates = coordinatePair(options.latitude, options.longitude);
     this.skyContainer = typeof options.skyContainer === 'string' ? options.skyContainer : '#background-sky';
     this.starsContainer = typeof options.starsContainer === 'string' ? options.starsContainer : '#stars-container';
-    this.latitude = isValidCoordinate(options.latitude, options.longitude) ? options.latitude : null;
-    this.longitude = isValidCoordinate(options.latitude, options.longitude) ? options.longitude : null;
-    this.autoDetectLocation = options.autoDetectLocation !== false;
-    // ponytail: clamp caps DoS; drop when callers are trusted
-    this.starLayers = numOpt(options.starLayers, 3, 0, 5);
+    this.latitude = coordinates[0];
+    this.longitude = coordinates[1];
+    this.autoDetectLocation = options.autoDetectLocation === true;
+    this.starLayers = Math.round(numOpt(options.starLayers, 3, 0, 5));
     this.starDensity = numOpt(options.starDensity, 5, 0, 20);
     this.skyElement = null;
     this.starsElement = null;
     this.starsCreated = false;
-    this.userLatitude = null;
-    this.userLongitude = null;
+    this.starLayersElements = [];
+    this.starRetryTimer = 0;
+    this.starRetryCount = 0;
+    this.starResizeObserver = null;
+    this.userLatitude = this.latitude;
+    this.userLongitude = this.longitude;
+    this.locationSource = this.latitude == null ? 'pending' : 'configured';
     this.isInitialized = false;
+    this.initPromise = null;
     this.contained = false;
+    this.lifecycle = 0;
+    this.containerStyles = [];
+    this.parentState = null;
+    this.starOpacity = 0;
+    this.lastGradientAltitude = null;
+    this.lastGradient = '';
   }
 
-  DynamicSky.prototype.init = function () {
+  DynamicSky.prototype.init = function (date) {
     if (this.isInitialized) return Promise.resolve(this);
-
-    this.skyElement = ensureElement(this.skyContainer, 'background-sky');
-    this.starsElement = ensureElement(this.starsContainer, 'stars-container');
-
-    this.contained = !!(this.skyElement.parentElement && this.skyElement.parentElement !== document.body);
-    if (this.contained) {
-      var parent = this.skyElement.parentElement;
-      if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
-    }
-    var pos = this.contained ? 'absolute' : 'fixed';
-    var box = {
-      position: pos,
-      top: '0', left: '0',
-      width: this.contained ? '100%' : '100vw',
-      height: this.contained ? '100%' : '100dvh',
-      pointerEvents: 'none', margin: '0', padding: '0'
-    };
-    Object.assign(this.skyElement.style, box, {
-      zIndex: this.contained ? '0' : '-2',
-      backgroundColor: '#121212'
-    });
-    Object.assign(this.starsElement.style, box, {
-      zIndex: this.contained ? '1' : '-1',
-      overflow: 'hidden',
-      perspective: '100px',
-      perspectiveOrigin: '50% 50%'
-    });
-
+    if (this.initPromise) return this.initPromise;
+    var initialDate = date === undefined ? undefined : validDate(date);
     var self = this;
-    return ensureSunCalc().then(function () {
-      return (self.autoDetectLocation && self.latitude == null)
+    var lifecycle = ++this.lifecycle;
+
+    try {
+      this.skyElement = ensureElement(this.skyContainer);
+      this.starsElement = ensureElement(this.starsContainer);
+      if (this.skyElement === this.starsElement) throw new Error('DynamicSky: sky and star containers must differ');
+      if (this.skyElement.parentElement !== this.starsElement.parentElement) {
+        throw new Error('DynamicSky: sky and star containers must share a parent');
+      }
+      [this.skyElement, this.starsElement].forEach(function (element) {
+        var owner = containerOwners.get(element);
+        if (owner && owner !== self) throw new Error('DynamicSky: container already belongs to another instance');
+        containerOwners.set(element, self);
+      });
+      this.containerStyles = [
+        [this.skyElement, this.skyElement.style.cssText],
+        [this.starsElement, this.starsElement.style.cssText]
+      ];
+
+      this.contained = !!(this.skyElement.parentElement && this.skyElement.parentElement !== document.body);
+      if (this.contained) {
+        var parent = this.skyElement.parentElement;
+        var parentState = parentStates.get(parent);
+        if (!parentState && getComputedStyle(parent).position === 'static') {
+          parentState = { element: parent, position: parent.style.position || '', users: 0 };
+          parentStates.set(parent, parentState);
+          parent.style.position = 'relative';
+        }
+        if (parentState) {
+          parentState.users++;
+          this.parentState = parentState;
+        }
+      }
+      var pos = this.contained ? 'absolute' : 'fixed';
+      var box = {
+        position: pos,
+        top: '0', left: '0',
+        width: this.contained ? '100%' : '100vw',
+        height: this.contained ? '100%' : '100vh',
+        pointerEvents: 'none', margin: '0', padding: '0'
+      };
+      Object.assign(this.skyElement.style, box, {
+        zIndex: this.contained ? '0' : '-2',
+        backgroundColor: '#121212'
+      });
+      Object.assign(this.starsElement.style, box, {
+        zIndex: this.contained ? '1' : '-1',
+        overflow: 'hidden',
+        visibility: 'hidden',
+        perspective: '100px',
+        perspectiveOrigin: '50% 50%'
+      });
+      if (!this.contained) {
+        this.skyElement.style.height = '100dvh';
+        this.starsElement.style.height = '100dvh';
+      }
+    } catch (error) {
+      this._cleanupContainers();
+      throw error;
+    }
+
+    var pending = ensureSunCalc().then(function () {
+      return (self.autoDetectLocation && self.userLatitude == null)
         ? self.detectLocation()
         : Promise.resolve();
     }).then(function () {
+      if (lifecycle !== self.lifecycle) return self;
       if (self.userLatitude == null) {
-        self.userLatitude = self.latitude != null ? self.latitude : FALLBACK_LAT;
-        self.userLongitude = self.longitude != null ? self.longitude : FALLBACK_LNG;
+        self.userLatitude = FALLBACK_LAT;
+        self.userLongitude = FALLBACK_LNG;
+        self.locationSource = 'fallback';
       }
-      self.updateSky();
+      self.updateSky(initialDate);
       self.isInitialized = true;
       return self;
-    }).catch(function (error) {
-      console.error('DynamicSky: SunCalc load failed:', error.message);
-      throw error;
     });
+    this.initPromise = pending;
+    pending.then(null, function () {
+      if (self.initPromise !== pending) return;
+      self.initPromise = null;
+      self._cleanupContainers();
+    });
+    return pending;
   };
 
   DynamicSky.prototype.detectLocation = function () {
     var self = this;
-    return fetch(LOCATION_API)
-      .then(function (response) {
-        if (!response.ok) throw new Error('location ' + response.status);
-        return response.json();
-      })
-      .then(function (data) {
-        if (!data.success || !isValidCoordinate(data.latitude, data.longitude)) {
-          throw new Error('bad location');
-        }
-        self.userLatitude = data.latitude;
-        self.userLongitude = data.longitude;
-      })
-      .catch(function () {
-        self.userLatitude = FALLBACK_LAT;
-        self.userLongitude = FALLBACK_LNG;
-      });
+    return requestLocation().then(function (location) {
+      if (self.userLatitude == null) {
+        self.userLatitude = location.latitude;
+        self.userLongitude = location.longitude;
+        self.locationSource = location.source;
+      }
+      return location;
+    });
+  };
+
+  DynamicSky.prototype._cleanupContainers = function () {
+    clearTimeout(this.starRetryTimer);
+    this.starRetryTimer = 0;
+    this.starRetryCount = 0;
+    if (this.starResizeObserver) this.starResizeObserver.disconnect();
+    this.starResizeObserver = null;
+    this.starLayersElements.forEach(function (layer) {
+      if (layer.parentElement) layer.parentElement.removeChild(layer);
+    });
+    this.starLayersElements = [];
+    this.starsCreated = false;
+    this.containerStyles.forEach(function (entry) { entry[0].style.cssText = entry[1]; });
+    this.containerStyles = [];
+    [this.skyElement, this.starsElement].forEach(function (element) {
+      if (element && containerOwners.get(element) === this) containerOwners.delete(element);
+    }, this);
+    if (this.parentState) {
+      this.parentState.users--;
+      if (this.parentState.users === 0) {
+        this.parentState.element.style.position = this.parentState.position;
+        parentStates.delete(this.parentState.element);
+      }
+      this.parentState = null;
+    }
+    this.skyElement = null;
+    this.starsElement = null;
+    this.contained = false;
+  };
+
+  DynamicSky.prototype.destroy = function () {
+    this.lifecycle++;
+    clearTimeout(this.starRetryTimer);
+    this.starRetryTimer = 0;
+    this.isInitialized = false;
+    this.initPromise = null;
+    this.lastGradientAltitude = null;
+    this.lastGradient = '';
+    this.starOpacity = 0;
+    this._cleanupContainers();
   };
 
   DynamicSky.prototype.createSky = function () {
     if (this.starsCreated || !this.starsElement) return;
+    if (this.starLayers === 0 || this.starDensity === 0) {
+      this.starsCreated = true;
+      return;
+    }
 
     var parent = this.skyElement.parentElement;
     var contained = this.contained;
@@ -235,23 +418,42 @@
 
     if (contained && (winW === 0 || winH === 0)) {
       var self = this;
-      setTimeout(function () { self.createSky(); }, 100);
+      if (typeof window.ResizeObserver === 'function') {
+        if (!this.starResizeObserver) {
+          this.starResizeObserver = new window.ResizeObserver(function () {
+            if (!self.skyElement || !self.starResizeObserver) return;
+            var rect = parent.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              self.starResizeObserver.disconnect();
+              self.starResizeObserver = null;
+              if (self.starOpacity > 0) self.createSky();
+            }
+          });
+          this.starResizeObserver.observe(parent);
+        }
+      } else if (!this.starRetryTimer && this.starRetryCount < 50) {
+        this.starRetryCount++;
+        this.starRetryTimer = setTimeout(function () {
+          self.starRetryTimer = 0;
+          if (self.starOpacity > 0) self.createSky();
+        }, 100);
+      }
       return;
     }
+    if (this.starResizeObserver) this.starResizeObserver.disconnect();
+    this.starResizeObserver = null;
+    this.starRetryCount = 0;
 
-    var starFieldWidth = winW * 2;
-    var starFieldHeight = winH * 2;
-
+    // Percent geometry stays responsive without rebuilding thousands of nodes.
     Object.assign(this.starsElement.style, {
-      width: starFieldWidth + 'px',
-      height: starFieldHeight + 'px',
+      width: '200%',
+      height: '200%',
       position: contained ? 'absolute' : 'fixed',
-      left: (winW / 2 - starFieldWidth / 2) + 'px',
-      top: (winH * 1.1 - starFieldHeight / 2) + 'px',
-      transform: ''
+      left: '-50%',
+      top: '10%'
     });
 
-    var density = window.innerWidth <= 768 ? 2 : this.starDensity;
+    var density = window.innerWidth <= 768 ? Math.min(this.starDensity, 2) : this.starDensity;
     if (contained) density *= Math.min(1, (winW * winH) / (800 * 600));
 
     for (var i = 0; i < this.starLayers; i++) {
@@ -259,15 +461,16 @@
       var starsCount = Math.floor(density * (200 * (0.5 / (i + 1))));
       layer.className = 'dynamic-sky-layer';
       layer.style.zIndex = i;
-      layer.style.opacity = (i + 1) / this.starLayers + 0.1;
+      layer.style.opacity = Math.min(1, (i + 1) / this.starLayers + 0.1);
+      layer.style.animationPlayState = this.starOpacity > 0 ? 'running' : 'paused';
       layer.style.setProperty('--sky-zoom', (1 + 2 * Math.pow(1.5, i)) + 'px');
 
       var fragment = document.createDocumentFragment();
       for (var s = 0; s < starsCount; s++) {
         var star = document.createElement('div');
         star.className = 'dynamic-sky-star';
-        star.style.left = Math.random() * starFieldWidth + 'px';
-        star.style.top = Math.random() * starFieldHeight + 'px';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
         star.style.backgroundColor = s % 2 === 0
           ? 'rgb(255,' + (255 - Math.ceil(10 * Math.random())) + ',' + (255 - Math.ceil(20 * Math.random())) + ')'
           : 'rgb(' + (255 - Math.ceil(20 * Math.random())) + ',255,255)';
@@ -275,12 +478,16 @@
       }
       layer.appendChild(fragment);
       this.starsElement.appendChild(layer);
+      this.starLayersElements.push(layer);
     }
 
     this.starsCreated = true;
   };
 
   DynamicSky.prototype.renderGradient = function (altitude) {
+    if (typeof altitude !== 'number' || !isFinite(altitude)) {
+      throw new TypeError('DynamicSky: altitude must be a finite number');
+    }
     var cameraPositionY = GROUND_RADIUS;
     var sunDirectionY = Math.sin(altitude);
     var focalZ = 1.0 / Math.tan((FOV_DEG * 0.5 * PI) / 180.0);
@@ -390,63 +597,81 @@
       console.warn('DynamicSky: Location not set. Call init() first.');
       return;
     }
-    if (typeof global.SunCalc === 'undefined') {
-      console.error('DynamicSky: SunCalc is not available.');
+    if (!hasSunCalc()) {
+      console.error('DynamicSky: SunCalc 2.x is not available.');
       return;
     }
 
-    this.createSky();
-
-    var now = date || new Date();
-    var times = SunCalc.getTimes(now, this.userLatitude, this.userLongitude);
-    var sunPos = SunCalc.getPosition(now, this.userLatitude, this.userLongitude);
-    // SunCalc 2.x: altitude in degrees
-    var altDeg = sunPos.altitude;
+    var now = validDate(date);
+    var times = global.SunCalc.getTimes(now, this.userLatitude, this.userLongitude);
+    // SunCalc 2.x: apparent altitude in degrees, including refraction.
+    var altDeg = solarAltitude(now, this.userLatitude, this.userLongitude);
     var renderAltDeg = altDeg;
-    var sunsetDeg = -0.833;
-    var twilightVisDeg = -3;
 
-    if (times.sunset && times.dusk && now > times.sunset && now < times.dusk) {
-      var p = (now - times.sunset) / (times.dusk - times.sunset);
-      renderAltDeg = sunsetDeg + p * (twilightVisDeg - sunsetDeg);
+    if (times.sunset && times.dusk && times.dusk > times.sunset && now > times.sunset && now < times.dusk) {
+      var p = clamp((now - times.sunset) / (times.dusk - times.sunset), 0, 1);
+      var sunsetAltitude = solarAltitude(times.sunset, this.userLatitude, this.userLongitude);
+      renderAltDeg = sunsetAltitude + p * p * (altDeg - sunsetAltitude);
     }
-    if (times.dawn && times.sunrise && now > times.dawn && now < times.sunrise) {
-      var p2 = (now - times.dawn) / (times.sunrise - times.dawn);
-      renderAltDeg = twilightVisDeg + p2 * (sunsetDeg - twilightVisDeg);
+    if (times.dawn && times.sunrise && times.sunrise > times.dawn && now > times.dawn && now < times.sunrise) {
+      var remaining = 1 - clamp((now - times.dawn) / (times.sunrise - times.dawn), 0, 1);
+      var sunriseAltitude = solarAltitude(times.sunrise, this.userLatitude, this.userLongitude);
+      renderAltDeg = sunriseAltitude + remaining * remaining * (altDeg - sunriseAltitude);
     }
 
     if (this.skyElement) {
-      this.skyElement.style.backgroundImage = this.renderGradient(renderAltDeg * PI / 180);
+      var gradientAltitude = renderAltDeg * PI / 180;
+      if (gradientAltitude !== this.lastGradientAltitude) {
+        this.lastGradient = this.renderGradient(gradientAltitude);
+        this.lastGradientAltitude = gradientAltitude;
+      }
+      this.skyElement.style.backgroundImage = this.lastGradient;
     }
 
     if (this.starsElement) {
-      this.starsElement.style.opacity = altDeg < 0 ? clamp(altDeg / -6, 0, 1) : 0;
+      var starOpacity = altDeg < 0 ? clamp(altDeg / -6, 0, 1) : 0;
+      this.starOpacity = starOpacity;
+      if (starOpacity > 0) {
+        this.createSky();
+      } else {
+        clearTimeout(this.starRetryTimer);
+        this.starRetryTimer = 0;
+        if (this.starResizeObserver) this.starResizeObserver.disconnect();
+        this.starResizeObserver = null;
+      }
+      this.starsElement.style.opacity = starOpacity;
+      this.starsElement.style.visibility = starOpacity > 0 ? 'visible' : 'hidden';
       this.starsElement.style.transformOrigin = '50% 50%';
       var msInDay = 86400000;
       var currentMs = now.getHours() * 3600000 + now.getMinutes() * 60000 +
         now.getSeconds() * 1000 + now.getMilliseconds();
       this.starsElement.style.transform = 'rotate(' + (currentMs / msInDay) * 360 + 'deg)';
+      this.starLayersElements.forEach(function (layer) {
+        layer.style.animationPlayState = starOpacity > 0 ? 'running' : 'paused';
+      });
     }
   };
 
   DynamicSky.prototype.setLocation = function (latitude, longitude) {
-    if (!isValidCoordinate(latitude, longitude)) {
-      console.error('DynamicSky: Invalid coordinates', latitude, longitude);
-      return;
-    }
-    this.userLatitude = latitude;
-    this.userLongitude = longitude;
+    var coordinates = coordinatePair(latitude, longitude);
+    if (coordinates[0] == null) throw new RangeError('DynamicSky: latitude and longitude are required');
+    this.userLatitude = coordinates[0];
+    this.userLongitude = coordinates[1];
+    this.locationSource = 'configured';
   };
 
   DynamicSky.prototype.minutesToDate = function (minutes) {
+    if (typeof minutes !== 'number' || !isFinite(minutes)) {
+      throw new TypeError('DynamicSky: minutes must be a finite number');
+    }
+    if (minutes < 0 || minutes > 1440) throw new RangeError('DynamicSky: minutes must be between 0 and 1440');
     var now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, minutes);
   };
 
   DynamicSky.prototype.dateToMinutes = function (date) {
-    date = date || new Date();
-    var startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-    return Math.round((date - startOfDay) / 60000);
+    date = validDate(date);
+    return date.getHours() * 60 + date.getMinutes();
   };
 
   // ponytail: one check for the scattering core; open ?skycheck=1
