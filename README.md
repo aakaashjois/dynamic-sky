@@ -200,9 +200,11 @@ Modern Chromium, Firefox, Safari, and Edge. No IE11.
 
 ## Maintainer releases
 
-Publishing requires a GitHub release whose commit is already on `primary`. The workflow runs tests and uses an `npm` environment with OIDC provenance; manual branch dispatch is intentionally unavailable.
+Every merge to `primary` publishes a new version automatically. The workflow runs the tests, publishes to npm with OIDC provenance, and creates a matching GitHub release.
 
-Before the next release, configure the GitHub `npm` environment with required reviewers and bind the npm trusted publisher to that environment. Keep `primary` and release tags protected. Update the README/homepage exact version and SRI hash together for each published release.
+Versions use calendar versioning: `YEAR.MONTH.SEQUENCE` (for example `2026.12.1`). The sequence starts at 1 each month and increases on every merge, so newer versions always sort higher. `package.json` in git stays at `0.0.0`; the workflow stamps the version.
+
+Release jobs use the `npm` environment. Configure it with required reviewers and bind the npm trusted publisher to that environment. Update the README/homepage exact version and SRI hash together when you want the site to point at a newer release.
 
 ---
 
