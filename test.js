@@ -377,9 +377,12 @@ test('website and release pipeline retain security controls', () => {
     assert(!/script-src[^;]*unsafe-inline/.test(html));
     assert(!html.includes('fonts.googleapis.com'));
     assert(!html.includes('ipwho.is'));
-    assert(html.includes('dynamic-sky@2.1.0/dynamic-sky.js'));
-    assert(html.includes('integrity="sha384-'));
-    assert(html.includes('crossorigin="anonymous"'));
+    assert(html.includes('<script src="dynamic-sky.js"></script>'));
+    assert(html.includes('cdn.jsdelivr.net/npm/dynamic-sky/dynamic-sky.js'));
+    assert(!html.includes('dynamic-sky@'));
+    assert(readme.includes('cdn.jsdelivr.net/npm/dynamic-sky/dynamic-sky.js'));
+    assert(readme.includes('img.shields.io/npm/v/dynamic-sky'));
+    assert(!readme.includes('dynamic-sky@'));
     assert(html.includes('<main id="main-content">'));
     assert(!html.includes('<h4>'));
     const markup = html.replace(/<code>[\s\S]*?<\/code>/g, '');
@@ -390,6 +393,7 @@ test('website and release pipeline retain security controls', () => {
         assert(fs.existsSync(path.join(root, match[1])), `missing local asset: ${match[1]}`);
     }
     assert(readme.includes('| `autoDetectLocation` | `boolean` | `false` |'));
+    assert(!readme.includes('exact version and SRI hash together'));
     assert(!workflow.includes('workflow_dispatch'));
     assert(workflow.includes('name: npm'));
     assert(workflow.includes('git merge-base --is-ancestor HEAD origin/primary'));
