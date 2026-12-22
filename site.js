@@ -316,23 +316,6 @@ lazyInit(byId('travel-example'), () => {
         document.querySelectorAll('.is-focused').forEach((el) => el.classList.remove('is-focused'));
     };
 
-    const skyMark = byId('sky-mark');
-    if (skyMark && !reduceMotion.matches && 'IntersectionObserver' in window) {
-        new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    if (!skyMark.classList.contains('is-collapsed')) return;
-                    void skyMark.offsetWidth;
-                    skyMark.classList.remove('is-collapsed');
-                } else {
-                    skyMark.classList.add('is-collapsed');
-                }
-            });
-        }, { threshold: 0.35 }).observe(skyMark);
-    } else if (skyMark) {
-        skyMark.classList.remove('is-collapsed');
-    }
-
     function settleStages() {
         if (reduceMotion.matches || narrowViewport.matches) return;
         const focusY = window.innerHeight * 0.42;

@@ -10,7 +10,13 @@
   "files": [
     "dynamic-sky.js",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "logo/masters",
+    "logo/variants",
+    "logo/icons",
+    "logo/png/dynamic-sky-horizontal-1200.png",
+    "logo/png/dynamic-sky-horizontal-color-dark-1200.png",
+    "logo/USAGE.md"
   ],
   "license": "Apache-2.0",
   "repository": {

@@ -6,16 +6,18 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'self';">
     <title>Dynamic Sky — Living, location-aware sky backgrounds</title>
     <meta name="description" content="Vanilla JavaScript sky backgrounds with atmospheric scattering and a night starfield, driven by time and location.">
-    <meta name="theme-color" content="#080A0E">
+    <meta name="theme-color" content="#0B1F3A">
     <link rel="canonical" href="https://dynamic-sky.aakaashjois.com/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Dynamic Sky — A living atmosphere for the web">
     <meta property="og:description" content="Scrub the day. Explore time and place. Ship a dynamic sky in one script.">
     <meta property="og:url" content="https://dynamic-sky.aakaashjois.com/">
     <meta name="twitter:card" content="summary">
-    <link rel="icon" href="./favicon.ico" sizes="any">
+    <link rel="icon" href="./favicon.ico" sizes="48x48">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="icon" href="./favicon.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <link rel="manifest" href="./site.webmanifest">
     <!-- Copyright 2026 Aakaash Jois -->
     <link rel="preload" href="./fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="./fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -131,102 +133,16 @@ body{
   width:100%;
   max-width:100%;
   overflow:visible;
-  /* Size display type to this box (not the viewport) so padding cannot clip glyphs */
-  container-type:inline-size;
-  container-name:herotitle;
-  /* Optical room for Syne's right-side bearing on the final "c" */
-  padding-inline-end:0.08em;
 }
 .brand{
-  display:flex;align-items:center;gap:clamp(0.65rem,2.5cqi,1.35rem);
-  min-width:0;
+  display:block;
+  margin:0;
+  max-width:1400px;
 }
-.brand h1{margin:0}
-/* Stacked sky cards — back card full, each front card shorter from the bottom */
-.sky-mark{
-  --mark-scale:1;
-  position:relative;
-  flex:0 0 auto;
-  width:clamp(2rem,8cqi,5.5rem);
-  height:clamp(2rem,8cqi,5.5rem);
-  border-radius:22%;
-  overflow:hidden;
-  box-shadow:0 8px 28px rgba(0,0,0,0.35);
-  transform:scale(var(--mark-scale));
-  transform-origin:center;
-  transition:transform .45s var(--ease-out),border-radius .45s var(--ease-out),box-shadow .45s var(--ease-out);
-  background:var(--mark-night);
-}
-.sky-mark-card{
-  position:absolute;left:0;right:0;bottom:0;
+.brand-lockup{
+  display:block;
   width:100%;
-  height:100%;
-  border-radius:18% 18% 0 0;
-  transform:translateY(0);
-  transition:
-    height .6s var(--ease-out),
-    transform .6s var(--ease-out),
-    opacity .35s var(--ease-out);
-  transition-delay:calc(var(--i,0) * 90ms);
-  box-shadow:0 -2px 6px rgba(0,0,0,0.22);
-}
-.sky-mark-card:nth-child(1){
-  --i:0;z-index:1;background:var(--mark-night);height:100%;
-  border-radius:0;box-shadow:none;
-}
-.sky-mark-card:nth-child(2){--i:1;z-index:2;background:var(--mark-day);height:75%}
-.sky-mark-card:nth-child(3){--i:2;z-index:3;background:var(--accent);height:50%}
-.sky-mark-card:nth-child(4){--i:3;z-index:4;background:var(--mark-dawn);height:25%}
-/* Front cards sit offstage below until they deal onto the stack */
-.sky-mark.is-collapsed .sky-mark-card:nth-child(1){height:100%;transform:none;opacity:1}
-.sky-mark.is-collapsed .sky-mark-card:nth-child(n+2){
-  height:75%;
-  transform:translateY(120%);
-  opacity:0;
-  box-shadow:none;
-  transition-delay:calc((3 - var(--i,0)) * 45ms);
-}
-.sky-mark.is-collapsed .sky-mark-card:nth-child(3){height:50%}
-.sky-mark.is-collapsed .sky-mark-card:nth-child(4){height:25%}
-.brand:hover .sky-mark,
-.brand:focus-within .sky-mark{
-  --mark-scale:1.06;
-  border-radius:20%;
-  box-shadow:0 12px 36px rgba(0,0,0,0.4);
-}
-.brand:hover .sky-mark .sky-mark-card:nth-child(2),
-.brand:focus-within .sky-mark .sky-mark-card:nth-child(2){height:70%}
-.brand:hover .sky-mark .sky-mark-card:nth-child(3),
-.brand:focus-within .sky-mark .sky-mark-card:nth-child(3){height:44%}
-.brand:hover .sky-mark .sky-mark-card:nth-child(4),
-.brand:focus-within .sky-mark .sky-mark-card:nth-child(4){height:20%}
-@media (prefers-reduced-motion:reduce){
-  .sky-mark,.sky-mark-card{transition:none}
-  .brand:hover .sky-mark,.brand:focus-within .sky-mark,
-  .sky-mark.is-collapsed{--mark-scale:1;border-radius:22%}
-  .sky-mark.is-collapsed .sky-mark-card:nth-child(n+2){
-    transform:none;opacity:1;
-  }
-  .sky-mark.is-collapsed .sky-mark-card:nth-child(2){height:75%}
-  .sky-mark.is-collapsed .sky-mark-card:nth-child(3){height:50%}
-  .sky-mark.is-collapsed .sky-mark-card:nth-child(4){height:25%}
-}
-.hero h1{
-  font-family:var(--font-display);
-  font-weight:800;
-  /*
-    "Dynamic" is ~7em wide in Syne 800. Size to the title card (cqi), not
-    the viewport (vw), so hero padding cannot clip the final glyph when
-    the window is only slightly narrower than desktop.
-    vw fallback for browsers without container query units.
-  */
-  font-size:clamp(2rem,9.5vw,9.5rem);
-  font-size:clamp(2rem,12cqi,9.5rem);
-  line-height:0.92;
-  letter-spacing:-0.045em;
-  text-shadow:0 10px 50px rgba(0,0,0,0.55);
-  max-width:100%;
-  overflow:visible;
+  height:auto;
 }
 .hero-lead{
   margin-top:1.25rem;
@@ -707,7 +623,7 @@ body{
     transform:none;
     box-shadow:0 0 0 3px var(--ink-plate-solid),0 2px 10px rgba(0,0,0,0.5);
   }
-  .more-toggle-mark,.code-accordion-header::after,.desk,.sky-mark,.sky-mark-card{transition:none}
+  .more-toggle-mark,.code-accordion-header::after,.desk{transition:none}
 }
 html.motion-static .tilt-a,
 html.motion-static .tilt-b,
@@ -734,15 +650,9 @@ html.motion-static .copyright{
     <main id="main-content">
     <section class="hero" id="top">
         <div class="hero-titlecard">
-            <div class="brand">
-                <span class="sky-mark is-collapsed" id="sky-mark" aria-hidden="true">
-                    <span class="sky-mark-card"></span>
-                    <span class="sky-mark-card"></span>
-                    <span class="sky-mark-card"></span>
-                    <span class="sky-mark-card"></span>
-                </span>
-                <h1>Dynamic Sky</h1>
-            </div>
+            <h1 class="brand">
+                <img class="brand-lockup" src="./logo/variants/dynamic-sky-horizontal-color-dark.svg" alt="Dynamic Sky" width="1130" height="256">
+            </h1>
             <p class="hero-lead">A living atmosphere for the web. Scrub the day. Ship it in one script.</p>
             <noscript><p class="privacy-note">Live demos need JavaScript. Installation and code snippets remain available below.</p></noscript>
         </div>

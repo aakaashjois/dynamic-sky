@@ -1,0 +1,44 @@
+{
+  "brand": "Dynamic Sky",
+  "tagline": "A living sky background in vanilla JS",
+  "brief": "Dynamic Sky is a vanilla JavaScript library that draws a living day-to-night sky: blue midday, warm twilight, stars after dark. Frontend developers see it on the homepage, then install it by CDN or npm. The logo keeps the four-colour stacked-sky mark the project already uses and turns it into a complete system.",
+  "adjectives": ["atmospheric", "kinetic", "precise", "colourful"],
+  "criteria": "Success: keeps the four brand colours, reads clearly at 16 px, works in one colour, sits well beside Syne, and looks at home on a dark developer surface.",
+  "industry": "software",
+  "mockups": ["readme", "app-icon", "website", "terminal", "sticker", "social"],
+  "nav": ["Demo", "Docs", "GitHub"],
+  "brand_color": "#0B1F3A",
+  "tile_color": "#0B1F3A",
+  "greyscale": false,
+  "final": true,
+  "deck_title": "final logo kit",
+  "concepts": [
+    {
+      "name": "Sky Stack",
+      "symbol": "../masters/dynamic-sky-symbol.svg",
+      "lockup": "../masters/dynamic-sky-horizontal.svg",
+      "stacked": "../masters/dynamic-sky-stacked.svg",
+      "avatar": "../masters/dynamic-sky-symbol-small.svg",
+      "symbol_on_tile": "../variants/dynamic-sky-symbol-small-color-dark.svg",
+      "stacked_on_tile": "../variants/dynamic-sky-stacked-color-dark.svg",
+      "symbol_on_dark": "../variants/dynamic-sky-symbol-color-dark.svg",
+      "lockup_on_dark": "../variants/dynamic-sky-horizontal-color-dark.svg",
+      "stacked_on_dark": "../variants/dynamic-sky-stacked-color-dark.svg",
+      "idea": "Four sky strata stacked in one rounded tile: night, day, golden hour and dawn.",
+      "rationale": [
+        "Keeps the four colours and stacked bands of the current mark.",
+        "Even 12-unit gaps and rounded outer corners tighten the shape for a logo.",
+        "A small-size cut opens the gaps to 16 units and thickens the bands to 48 units for clear 16-32 px icons.",
+        "Works in one colour, in white, and as a four-colour version for dark surfaces.",
+        "The wordmark is Syne Bold converted to outlines, so it never depends on a live font."
+      ]
+    }
+  ],
+  "recommendation": "Sky Stack is the final direction. It keeps the mark people already know and gives it a complete, repeatable system.",
+  "next_steps": [
+    "Light backgrounds: use the full-colour files in masters/ or the PNGs in png/.",
+    "Dark backgrounds: use the colour-dark files (the night band turns white) or the one-colour white files.",
+    "Small sizes: use the small-size cut for favicons, app icons and anything below 48 px.",
+    "Open items: run a trademark search, proof CMYK and spot colours in print, and add the icon files to the site when ready."
+  ]
+}
