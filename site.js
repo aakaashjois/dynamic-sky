@@ -316,6 +316,23 @@ lazyInit(byId('travel-example'), () => {
         document.querySelectorAll('.is-focused').forEach((el) => el.classList.remove('is-focused'));
     };
 
+    const brandLockup = byId('brand-lockup');
+    if (brandLockup && !reduceMotion.matches && 'IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    if (!brandLockup.classList.contains('is-collapsed')) return;
+                    void brandLockup.getBoundingClientRect();
+                    brandLockup.classList.remove('is-collapsed');
+                } else {
+                    brandLockup.classList.add('is-collapsed');
+                }
+            });
+        }, { threshold: 0.35 }).observe(brandLockup);
+    } else if (brandLockup) {
+        brandLockup.classList.remove('is-collapsed');
+    }
+
     function settleStages() {
         if (reduceMotion.matches || narrowViewport.matches) return;
         const focusY = window.innerHeight * 0.42;

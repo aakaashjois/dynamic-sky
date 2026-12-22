@@ -219,7 +219,7 @@ components:
 
 The homepage is a darkened cinema. The live DynamicSky render is the only full-bleed picture plane. Interface chrome is hard editorial type on near-black ink plates with a single sodium amber accent - a lighting desk over the atmosphere, not soft observatory frost.
 
-Density is cinematic and airy. The page reads as staged acts, not a docs grid: hero title card with a bottom Time Desk, then vertical example stages (Product chrome, Four cities, Travel), Install, and a collapsed Code snippets drawer. Code stays out of the main stages. Motion is light: slight plate tilts that straighten when a section is centered, plus the Sky Stack logo lockup in the hero. Interaction stays first-class (sliders, chips, copy).
+Density is cinematic and airy. The page reads as staged acts, not a docs grid: hero title card with a bottom Time Desk, then vertical example stages (Product chrome, Four cities, Travel), Install, and a collapsed Code snippets drawer. Code stays out of the main stages. Motion is light: slight plate tilts that straighten when a section is centered, plus the Sky Stack bands that stack into the hero lockup. Interaction stays first-class (sliders, chips, copy).
 
 **Key Characteristics:**
 - Live sky as the sole full-bleed visual plane
@@ -296,9 +296,9 @@ Panels `8px`. CTAs full pill. Slider tracks fully rounded. Preview frames `8px` 
 
 - Easing: `cubic-bezier(0.16, 1, 0.3, 1)`
 - Stage plates: slight `tilt-a` / `tilt-b` rotation; the section nearest viewport center gets `is-focused` and all tilts inside straighten
-- Hero logo: static; no entrance or hover motion
+- Hero logo: four bands stack into the tile one after another on enter; they slide out and collapse when the hero leaves view; the symbol lifts slightly on hover
 - Controls: lift/press via transform only
-- Reduced motion: no tilts or mark deal; keep interactive controls
+- Reduced motion: no tilts or logo motion; keep interactive controls
 
 ## Do's and Don'ts
 
