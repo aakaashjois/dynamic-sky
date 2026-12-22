@@ -59,13 +59,13 @@ Constraints:
 - Name: **Dynamic Sky**
 - Author / copyright: Aakaash Jois
 - Voice in shipping copy: atmospheric, inviting, technically credible (sunrise-to-stars, ship-it-in-one-script)
-- Identity: the live sky is primary brand proof; the stacked sky-swatch mark (night / day / amber / dawn cards) is the compact glyph for wordmark and favicon
+- Identity: the live sky is primary brand proof; the Sky Stack logo (four sky bands — night, day, amber, dawn — in one rounded tile, with a Syne Bold wordmark) is the brand mark in `logo/`
 - Design system: Atmosphere Theater (`DESIGN.md`) — Syne + Sora, sodium amber, ink plates over the living sky
 
 ## Evidence on Hand
 
 - Live / local demo: `index.html` (hero Time Desk, Product chrome, Four cities, Travel, Install, Code snippets)
-- Brand mark / favicon: stacked card mark in the hero; `favicon.png` at site root
+- Brand / logo: Sky Stack logo kit in `logo/`; the hero lockup and the root favicons and app icons use it
 - Library source: `dynamic-sky.js`
 - Package metadata: `package.json` (npm name `dynamic-sky`, keywords, jsDelivr entry)
 - Docs: `README.md`, `DESIGN.md`

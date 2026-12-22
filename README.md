@@ -1,6 +1,11 @@
-# Dynamic Sky
+<div align="center">
 
-> Vanilla JavaScript sky backgrounds with atmospheric scattering and a night starfield, driven by time and location.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aakaashjois/dynamic-sky/HEAD/logo/png/dynamic-sky-horizontal-color-dark-1200.png">
+  <img src="https://raw.githubusercontent.com/aakaashjois/dynamic-sky/HEAD/logo/png/dynamic-sky-horizontal-1200.png" alt="Dynamic Sky" width="520">
+</picture>
+
+Vanilla JavaScript sky backgrounds with atmospheric scattering and a night starfield, driven by time and location.
 
 [![Apache 2.0 License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Vanilla JS](https://img.shields.io/badge/vanilla-JS-yellow.svg)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
@@ -8,6 +13,8 @@
 [![jsDelivr](https://data.jsdelivr.com/v1/package/npm/dynamic-sky/badge?style=rounded)](https://www.jsdelivr.com/package/npm/dynamic-sky)
 
 <a href="https://www.producthunt.com/products/dynamic-sky?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-dynamic-sky" target="_blank" rel="noopener noreferrer"><img alt="Dynamic Sky - A living sky background for websites in vanilla JS | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1220837&amp;theme=light&amp;t=1786490584584"></a>
+
+</div>
 
 Embed a living day-to-night sky: blue midday, warm twilight, and stars after dark — all from a `Date` and coordinates.
 
@@ -204,6 +211,12 @@ Every merge to `primary` publishes a new version automatically. The workflow run
 Versions use calendar versioning: `YEAR.MONTH.SEQUENCE` (for example `2026.12.1`). The sequence starts at 1 each month and increases on every merge, so newer versions always sort higher. `package.json` in git stays at `0.0.0`; the workflow stamps the version.
 
 Release jobs use the `npm` environment. Configure it with required reviewers and bind the npm trusted publisher to that environment. The README and homepage install examples use the versionless jsDelivr URL, so they follow the latest npm release without another PR.
+
+---
+
+## Brand assets
+
+The logo kit lives in [`logo/`](logo/). It contains SVG masters, one-colour and colour-on-dark variants, favicons, app icons, PNG exports, and the [usage guide](logo/USAGE.md). The kit ships with the npm package, so the same files are available from jsDelivr.
 
 ---
 

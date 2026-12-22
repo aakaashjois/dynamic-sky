@@ -219,7 +219,7 @@ components:
 
 The homepage is a darkened cinema. The live DynamicSky render is the only full-bleed picture plane. Interface chrome is hard editorial type on near-black ink plates with a single sodium amber accent - a lighting desk over the atmosphere, not soft observatory frost.
 
-Density is cinematic and airy. The page reads as staged acts, not a docs grid: hero title card with a bottom Time Desk, then vertical example stages (Product chrome, Four cities, Travel), Install, and a collapsed Code snippets drawer. Code stays out of the main stages. Motion is light: slight plate tilts that straighten when a section is centered, plus a stacked sky-mark that deals in on enter. Interaction stays first-class (sliders, chips, copy).
+Density is cinematic and airy. The page reads as staged acts, not a docs grid: hero title card with a bottom Time Desk, then vertical example stages (Product chrome, Four cities, Travel), Install, and a collapsed Code snippets drawer. Code stays out of the main stages. Motion is light: slight plate tilts that straighten when a section is centered, plus the Sky Stack logo lockup in the hero. Interaction stays first-class (sliders, chips, copy).
 
 **Key Characteristics:**
 - Live sky as the sole full-bleed visual plane
@@ -227,20 +227,21 @@ Density is cinematic and airy. The page reads as staged acts, not a docs grid: h
 - Syne display + Sora body
 - One sodium amber accent locked across the page
 - Pill CTAs only; sharp 8px desks for panels
-- Stacked sky mark (night / day / amber / dawn cards) as the brand glyph
+- Sky Stack logo (four sky bands in one rounded tile) as the brand glyph
 - CSS tilt + section focus settle; reduced-motion collapses transforms
 
 ## Colors
 
 ### Primary
-- **Sodium Amber** (`{colors.accent}`): Active chips, slider fill, primary CTA, focus emphasis, mark card.
+- **Sodium Amber** (`{colors.accent}`): Active chips, slider fill, primary CTA, focus emphasis, mark amber band.
 - **Sodium Lift** (`{colors.accent-hover}`): Hover companion for amber controls.
 
 ### Brand mark
-- **Mark Night** (`{colors.mark-night}`): Back card, full height.
-- **Mark Day** (`{colors.mark-day}`): Second card, ~3/4 height from bottom.
-- **Mark Dawn** (`{colors.mark-dawn}`): Front card, ~1/4 height from bottom.
-- Amber middle card uses `{colors.accent}` at ~1/2 height.
+Sky Stack: four even bands in one rounded tile, top to bottom. Files live in `logo/`.
+- **Mark Night** (`{colors.mark-night}`): Top band. Turns white in the colour-on-dark cut used on the night theme and in app icons.
+- **Mark Day** (`{colors.mark-day}`): Second band.
+- **Mark Amber** (`{colors.accent}`): Third band.
+- **Mark Dawn** (`{colors.mark-dawn}`): Bottom band.
 
 ### Neutral
 - **Ink Plate** (`{colors.ink-plate}`): Primary floating desk fill.
@@ -270,7 +271,7 @@ Density is cinematic and airy. The page reads as staged acts, not a docs grid: h
 
 Vertical act sequence. No persistent top nav.
 
-1. **Hero** — full-viewport title card (wordmark + stacked mark + lead) with bottom Time Desk scrubber
+1. **Hero** — full-viewport title card (Sky Stack horizontal lockup + lead) with bottom Time Desk scrubber
 2. **Examples intro** — short bridge line
 3. **Product chrome** — copy + embedded scrubbable sky frame
 4. **Four cities** — one shared time scrub across four pinned locations
@@ -289,13 +290,13 @@ Ink plates lead. Selective `backdrop-filter` on floating desks; use solid ink wh
 
 ## Shapes
 
-Panels `8px`. CTAs full pill. Slider tracks fully rounded. Preview frames `8px` with silver edge. Sky mark ~22% corner radius, stacked cards bottom-aligned.
+Panels `8px`. CTAs full pill. Slider tracks fully rounded. Preview frames `8px` with silver edge. Sky Stack symbol: rounded tile with 44-unit outer radius and four bands with 12-unit gaps on a 256 canvas (small-size cut: 48 radius, 16-unit gaps). Logo geometry, variants and usage rules live in `logo/`.
 
 ## Motion
 
 - Easing: `cubic-bezier(0.16, 1, 0.3, 1)`
 - Stage plates: slight `tilt-a` / `tilt-b` rotation; the section nearest viewport center gets `is-focused` and all tilts inside straighten
-- Sky mark: cards deal in on load / re-enter viewport; collapse when off-screen; hover opens slightly
+- Hero logo: static; no entrance or hover motion
 - Controls: lift/press via transform only
 - Reduced motion: no tilts or mark deal; keep interactive controls
 
@@ -306,7 +307,7 @@ Panels `8px`. CTAs full pill. Slider tracks fully rounded. Preview frames `8px` 
 - Put the primary time control in the hero Time Desk.
 - Keep one focused section straighten at a time.
 - Preserve interactive demos and stable element IDs.
-- Treat the stacked sky mark as the favicon and wordmark companion.
+- Use the Sky Stack files in `logo/` for the hero, favicons, app icons, and README. Keep the masters unchanged and use the colour-on-dark cut over the sky.
 
 ### Don't:
 - Return to equal feature-card grids or emoji icons.
