@@ -219,7 +219,7 @@ components:
 
 The homepage is a darkened cinema. The live DynamicSky render is the only full-bleed picture plane. Interface chrome is hard editorial type on near-black ink plates with a single sodium amber accent - a lighting desk over the atmosphere, not soft observatory frost.
 
-Density is cinematic and airy. The page reads as staged acts, not a docs grid: hero title card with a bottom Time Desk, then vertical example stages (Product chrome, Four cities, Travel), Install, and a collapsed Code snippets drawer. Code stays out of the main stages. Motion is light: slight plate tilts that straighten when a section is centered, plus the Sky Stack bands that stack into the hero lockup. Interaction stays first-class (sliders, chips, copy).
+Density is cinematic and airy. The page reads as staged acts, not a docs grid: hero title card with a bottom Time Desk, then vertical example stages (Product chrome, Four cities, Travel), Install, and a collapsed Code snippets drawer. Code stays out of the main stages. Motion is light: slight plate tilts that straighten when a section is centered, plus the Sky Stack bands that stack on each other in the hero mark. Interaction stays first-class (sliders, chips, copy).
 
 **Key Characteristics:**
 - Live sky as the sole full-bleed visual plane
@@ -271,7 +271,7 @@ Sky Stack: four even bands in one rounded tile, top to bottom. Files live in `lo
 
 Vertical act sequence. No persistent top nav.
 
-1. **Hero** — full-viewport title card (Sky Stack horizontal lockup + lead) with bottom Time Desk scrubber
+1. **Hero** — full-viewport title card (Sky Stack mark + Syne ExtraBold heading + lead) with bottom Time Desk scrubber
 2. **Examples intro** — short bridge line
 3. **Product chrome** — copy + embedded scrubbable sky frame
 4. **Four cities** — one shared time scrub across four pinned locations
@@ -296,7 +296,7 @@ Panels `8px`. CTAs full pill. Slider tracks fully rounded. Preview frames `8px` 
 
 - Easing: `cubic-bezier(0.16, 1, 0.3, 1)`
 - Stage plates: slight `tilt-a` / `tilt-b` rotation; the section nearest viewport center gets `is-focused` and all tilts inside straighten
-- Hero logo: four bands stack into the tile one after another on enter; they slide out and collapse when the hero leaves view; the symbol lifts slightly on hover
+- Hero mark: the four bands stack on each other with the gaps closed, then deal out to the normal gaps on enter; they stack back when the hero leaves view; on hover the bands compress together until the gaps close and expand back on leave
 - Controls: lift/press via transform only
 - Reduced motion: no tilts or logo motion; keep interactive controls
 
