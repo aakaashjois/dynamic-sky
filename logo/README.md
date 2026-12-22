@@ -20,7 +20,7 @@
 
 The logo is in use in the project:
 
-- **Home page (`index.html`):** the hero uses the colour-on-dark horizontal lockup. The page head links `favicon.ico`, `favicon.svg`, `favicon.png`, `apple-touch-icon.png` and `site.webmanifest`. The theme colour is Night `#0B1F3A`.
+- **Home page (`index.html`):** the hero pairs the colour-on-dark symbol with the Syne ExtraBold headline. The page head links `favicon.ico`, `favicon.svg`, `favicon.png`, `apple-touch-icon.png` and `site.webmanifest`. The theme colour is Night `#0B1F3A`.
 - **Site root:** `favicon.ico`, `favicon.png` (32 px), `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `maskable-512.png` and `site.webmanifest` are copied from `icons/`.
 - **Library (`README.md`):** the header uses the horizontal lockup, with the colour-on-dark cut for dark theme. The image URLs point to this repository on GitHub (`HEAD`), so they also work on the npm package page.
 - **npm package (`package.json`):** `masters/`, `variants/`, `icons/`, `USAGE.md` and the two README PNGs ship with the package, so they are also available from jsDelivr.
