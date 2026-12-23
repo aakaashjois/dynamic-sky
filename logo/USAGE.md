@@ -13,8 +13,8 @@
 | Below 48 px | `masters/dynamic-sky-symbol-small.svg` | `variants/dynamic-sky-symbol-small-color-dark.svg` | `variants/dynamic-sky-symbol-small-white.svg`, `-black.svg` or `-mono-0b1f3a.svg` |
 
 - **PNG files** for documents and slides are in `png/`.
-- **Colour on dark surfaces:** the `-color-dark` files keep all four colours. The night band turns white so it stays visible on navy or near-black.
-- **Ready-made icons** are in `icons/`. The favicon uses the small-size cut on a transparent background. The app icons use the small-size cut on a night-navy tile.
+- **Colour on dark surfaces:** the `-color-dark` files keep the same four bar colours and switch the wordmark to white. On near-black surfaces the Night top band has low contrast. Place the mark on a light surface when all four bars must stand out, or use the all-white file.
+- **Ready-made icons** are in `icons/`. The favicon and app icons use the small-size cut on a transparent background, with no tile behind the bars. The bars fill 94% of the square, so the icon stays large at 16 px.
 
 ## 2. Clear space
 
@@ -44,7 +44,7 @@ Keep a clear zone of **one band height (U)** around the logo on every side. U is
 **Approved pairs**
 
 - **Full colour on white or very light neutral** (`#FFFFFF`, `#F7F7F4`, `#E9EDF2`). The wordmark is night navy: 16.5:1 contrast on white.
-- **Colour on dark** (`#0B1F3A`, `#161616`, `#0D1117`, dark photos): use the `-color-dark` files or the all-white files.
+- **Colour on dark** (`#0B1F3A`, `#161616`, `#0D1117`, dark photos): use the `-color-dark` files (same four bar colours, white wordmark). The Night top band has low contrast on near-black; use the all-white files or a light plate when that matters.
 - **One colour** on white (black or night mono) or on dark (white). The four bands still separate by value in greyscale.
 - Dawn and amber are light accents. Do not rely on them for text contrast; keep the wordmark in night navy or white.
 

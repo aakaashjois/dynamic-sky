@@ -238,7 +238,7 @@ Density is cinematic and airy. The page reads as staged acts, not a docs grid: h
 
 ### Brand mark
 Sky Stack: four even bands in one rounded tile, top to bottom. Files live in `logo/`.
-- **Mark Night** (`{colors.mark-night}`): Top band. Turns white in the colour-on-dark cut used on the night theme and in app icons.
+- **Mark Night** (`{colors.mark-night}`): Top band. Stays Night in every colour version, including the colour-on-dark files and the icons.
 - **Mark Day** (`{colors.mark-day}`): Second band.
 - **Mark Amber** (`{colors.accent}`): Third band.
 - **Mark Dawn** (`{colors.mark-dawn}`): Bottom band.

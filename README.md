@@ -216,7 +216,7 @@ Release jobs use the `npm` environment. Configure it with required reviewers and
 
 ## Brand assets
 
-The logo kit lives in [`logo/`](logo/). It contains SVG masters, one-colour and colour-on-dark variants, favicons, app icons, PNG exports, and the [usage guide](logo/USAGE.md). The kit ships with the npm package, so the same files are available from jsDelivr.
+The logo kit lives in [`logo/`](logo/). It contains SVG masters, one-colour and colour-on-dark variants, favicons, app icons, PNG exports, and the [usage guide](logo/USAGE.md). All colour versions use the same four bar colours, top to bottom: Night `#0B1F3A`, Day `#3B7DC4`, Amber `#E8A838`, and Dawn `#B8D4EA`. The kit ships with the npm package, so the same files are available from jsDelivr.
 
 ---
 

@@ -29,7 +29,7 @@
         "Keeps the four colours and stacked bands of the current mark.",
         "Even 12-unit gaps and rounded outer corners tighten the shape for a logo.",
         "A small-size cut opens the gaps to 16 units and thickens the bands to 48 units for clear 16-32 px icons.",
-        "Works in one colour, in white, and as a four-colour version for dark surfaces.",
+        "Works in one colour, in white, and as a four-colour version with a white wordmark for dark surfaces.",
         "The wordmark is Syne Bold converted to outlines, so it never depends on a live font."
       ]
     }
@@ -37,7 +37,7 @@
   "recommendation": "Sky Stack is the final direction. It keeps the mark people already know and gives it a complete, repeatable system.",
   "next_steps": [
     "Light backgrounds: use the full-colour files in masters/ or the PNGs in png/.",
-    "Dark backgrounds: use the colour-dark files (the night band turns white) or the one-colour white files.",
+    "Dark backgrounds: use the colour-dark files (same four bar colours, white wordmark) or the one-colour white files.",
     "Small sizes: use the small-size cut for favicons, app icons and anything below 48 px.",
     "Open items: run a trademark search, proof CMYK and spot colours in print, and add the icon files to the site when ready."
   ]
